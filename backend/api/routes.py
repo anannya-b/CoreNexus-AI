@@ -299,3 +299,130 @@ async def test_email(request: IntegrationTestRequest):
         "email_id": email_id,
         "integration": "email",
     }
+
+
+# ── Authentication Endpoints ─────────────────────────────────────────────
+
+
+class AuthRequest(BaseModel):
+    """Request body for user authentication."""
+    email: str = Field(..., description="User email address")
+    password: str = Field(..., description="User password")
+    name: Optional[str] = Field(None, description="Optional display name for signup")
+
+
+@router.post("/auth/signup")
+async def signup(request: AuthRequest):
+    """Sign up a new user using Supabase auth or fallback."""
+    from backend.engine.memory_store import memory_store
+    
+    if memory_store._supabase_client:
+        try:
+            # We use supabase.auth.sign_up
+            res = memory_store._supabase_client.auth.sign_up({
+                "email": request.email,
+                "password": request.password,
+                "options": {
+                    "data": {
+                        "name": request.name or request.email.split("@")[0]
+                    }
+                }
+            })
+            return {
+                "status": "success",
+                "message": "User registered successfully. Please verify your email.",
+                "user": {
+                    "id": res.user.id if res.user else "pending",
+                    "email": res.user.email if res.user else request.email
+                }
+            }
+        except Exception as e:
+            logger.error(f"Supabase signup error: {e}")
+            raise HTTPException(status_code=400, detail=str(e))
+    else:
+        # Fallback local registration
+        return {
+            "status": "success",
+            "message": "User registered successfully (Local Fallback Mode)",
+            "user": {
+                "id": "local-fallback-user",
+                "email": request.email,
+                "name": request.name or request.email.split("@")[0]
+            }
+        }
+
+
+@router.post("/auth/login")
+async def login(request: AuthRequest):
+    """Log in a user and retrieve a session token."""
+    from backend.engine.memory_store import memory_store
+    
+    if memory_store._supabase_client:
+        try:
+            res = memory_store._supabase_client.auth.sign_in_with_password({
+                "email": request.email,
+                "password": request.password
+            })
+            if not res.session:
+                raise HTTPException(status_code=400, detail="Authentication failed")
+            
+            user_metadata = res.user.user_metadata or {}
+            return {
+                "status": "success",
+                "access_token": res.session.access_token,
+                "user": {
+                    "email": res.user.email,
+                    "name": user_metadata.get("name", request.email.split("@")[0]),
+                    "id": res.user.id
+                }
+            }
+        except Exception as e:
+            logger.error(f"Supabase login error: {e}")
+            raise HTTPException(status_code=401, detail=str(e))
+    else:
+        # Local mock login
+        # Allow any password to make demo testing straightforward
+        return {
+            "status": "success",
+            "access_token": "mock-jwt-token",
+            "user": {
+                "email": request.email,
+                "name": request.name or request.email.split("@")[0],
+                "id": "local-fallback-user"
+            }
+        }
+
+
+@router.get("/auth/me")
+async def get_me(authorization: Optional[str] = Header(None)):
+    """Retrieve current user details based on the Auth token."""
+    if not authorization:
+        raise HTTPException(status_code=401, detail="Authorization header missing")
+    
+    token = authorization.replace("Bearer ", "")
+    from backend.engine.memory_store import memory_store
+    
+    if memory_store._supabase_client and token != "mock-jwt-token":
+        try:
+            res = memory_store._supabase_client.auth.get_user(token)
+            if not res.user:
+                raise HTTPException(status_code=401, detail="Invalid token")
+            
+            user_metadata = res.user.user_metadata or {}
+            return {
+                "email": res.user.email,
+                "name": user_metadata.get("name", res.user.email.split("@")[0]),
+                "id": res.user.id
+            }
+        except Exception as e:
+            raise HTTPException(status_code=401, detail=f"Invalid token: {str(e)}")
+    else:
+        # Local mock me
+        if token == "mock-jwt-token":
+            return {
+                "email": "demo@corenexus.ai",
+                "name": "Demo User",
+                "id": "local-fallback-user"
+            }
+        raise HTTPException(status_code=401, detail="Invalid token")
+
