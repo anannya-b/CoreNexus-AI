@@ -1,0 +1,18 @@
+# Corenexus AI — Render.com Deployment Configuration
+# Connect your GitHub repo to Render and this file auto-configures everything
+
+services:
+  - type: web
+    name: corenexus-ai
+    runtime: docker
+    plan: free
+    region: singapore
+    envVars:
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: APP_ENV
+        value: production
+      - key: CORS_ORIGINS
+        value: https://corenexus-ai.onrender.com
+      - key: PYTHONUNBUFFERED
+        value: "1"

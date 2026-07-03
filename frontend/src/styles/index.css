@@ -1,0 +1,136 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ── Base Styles ──────────────────────────────────────── */
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  background-color: #030712;
+  color: #f3f4f6;
+  font-family: 'Inter', system-ui, sans-serif;
+  min-height: 100vh;
+}
+
+/* ── Scrollbar ───────────────────────────────────────── */
+
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: #111827;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #374151;
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #4b5563;
+}
+
+/* ── Glassmorphism Cards ─────────────────────────────── */
+
+.glass-card {
+  @apply bg-gray-900/50 backdrop-blur-xl border border-gray-800/50 rounded-2xl;
+}
+
+.glass-card-hover {
+  @apply glass-card transition-all duration-300 hover:bg-gray-800/50 hover:border-gray-700/50 hover:shadow-lg hover:shadow-corenexus-500/5;
+}
+
+/* ── Agent Status Indicators ─────────────────────────── */
+
+.agent-status-idle {
+  @apply bg-gray-600;
+}
+
+.agent-status-thinking {
+  @apply bg-yellow-500;
+  animation: pulse-glow 1.5s ease-in-out infinite;
+}
+
+.agent-status-executing {
+  @apply bg-corenexus-500;
+  animation: pulse-glow 1s ease-in-out infinite;
+}
+
+.agent-status-done {
+  @apply bg-emerald-500;
+}
+
+.agent-status-error {
+  @apply bg-red-500;
+}
+
+@keyframes pulse-glow {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(51, 116, 255, 0.4); }
+  50% { box-shadow: 0 0 0 8px rgba(51, 116, 255, 0); }
+}
+
+/* ── Gradient Text ───────────────────────────────────── */
+
+.gradient-text {
+  @apply bg-gradient-to-r from-corenexus-400 via-corenexus-500 to-corenexus-600 bg-clip-text text-transparent;
+}
+
+/* ── Workflow Pipeline ──────────────────────────────── */
+
+.pipeline-connector {
+  @apply w-0.5 h-8 bg-gradient-to-b from-gray-700 to-gray-600 mx-auto;
+}
+
+/* ── Markdown Content ─────────────────────────────────── */
+
+.markdown-content h1 { @apply text-xl font-bold mt-4 mb-2; }
+.markdown-content h2 { @apply text-lg font-semibold mt-3 mb-2; }
+.markdown-content h3 { @apply text-base font-medium mt-2 mb-1; }
+.markdown-content p { @apply mb-2 leading-relaxed; }
+.markdown-content ul { @apply list-disc ml-5 mb-2; }
+.markdown-content ol { @apply list-decimal ml-5 mb-2; }
+.markdown-content li { @apply mb-1; }
+.markdown-content code {
+  @apply bg-gray-800 px-1.5 py-0.5 rounded text-sm font-mono text-corenexus-300;
+}
+.markdown-content pre {
+  @apply bg-gray-800 rounded-lg p-4 my-3 overflow-x-auto;
+}
+.markdown-content pre code {
+  @apply bg-transparent p-0 text-gray-300;
+}
+
+/* ── Chat Bubbles ────────────────────────────────────── */
+
+.chat-bubble-user {
+  @apply bg-corenexus-600 text-white rounded-2xl rounded-br-md px-4 py-3;
+}
+
+.chat-bubble-agent {
+  @apply bg-gray-800 text-gray-200 rounded-2xl rounded-bl-md px-4 py-3;
+}
+
+/* ── Animations ──────────────────────────────────────── */
+
+.animate-in {
+  animation: slideUp 0.3s ease-out;
+}
+
+.loading-dots::after {
+  content: '';
+  animation: dots 1.5s steps(4, end) infinite;
+}
+
+@keyframes dots {
+  0% { content: ''; }
+  25% { content: '.'; }
+  50% { content: '..'; }
+  75% { content: '...'; }
+}
