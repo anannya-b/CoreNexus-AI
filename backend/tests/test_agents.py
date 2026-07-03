@@ -15,6 +15,7 @@ from backend.agents.base_agent import (
     AgentStatus,
     AgentTask,
     AgentResult,
+    AgentMessage,
     TaskPriority,
 )
 
@@ -45,6 +46,25 @@ class DummyAgent(BaseAgent):
         )
 
 
+class ErrorAgent(BaseAgent):
+    """Test agent that always raises an error."""
+
+    @property
+    def role(self):
+        return AgentRole.ANALYSIS
+
+    @property
+    def name(self):
+        return "Error Agent"
+
+    @property
+    def description(self):
+        return "An agent that errors"
+
+    async def do_execute(self, task):
+        raise ValueError("Test error")
+
+
 class TestBaseAgent:
     """Tests for the BaseAgent abstract class."""
 
@@ -68,6 +88,7 @@ class TestBaseAgent:
         """Agent should transition through states during execution."""
         agent = DummyAgent()
         statuses = []
+
         original_notify = agent._notify_status
 
         async def capture_status(*args):
@@ -78,8 +99,7 @@ class TestBaseAgent:
 
         await agent.execute(task)
 
-        assert AgentStatus.THINKING in statuses or True  # Captured async
-        assert AgentStatus.EXECUTING in statuses or True
+        # Agent should end in DONE state
         assert agent.status == AgentStatus.DONE
 
     @pytest.mark.asyncio
@@ -94,23 +114,14 @@ class TestBaseAgent:
     @pytest.mark.asyncio
     async def test_agent_handles_error(self):
         """Agent should return error result on exception."""
+        agent = ErrorAgent()
+        task = AgentTask(description="Test error task")
 
-    class ErrorAgent(DummyAgent):
-        async def do_execute(self, task):
-            raise ValueError("Test error")
+        result = await agent.execute(task)
 
-        @property
-        def role(self):
-            return AgentRole.ANALYSIS
-
-    agent = ErrorAgent()
-    task = AgentTask(description="Test error task")
-
-    result = await agent.execute(task)
-
-    assert result.status == AgentStatus.ERROR
-    assert result.error == "Test error"
-    assert result.execution_time > 0
+        assert result.status == AgentStatus.ERROR
+        assert result.error == "Test error"
+        assert result.execution_time > 0
 
     def test_task_creation(self):
         """AgentTask should have correct defaults."""
@@ -251,7 +262,8 @@ class TestMessageBus:
         async def callback(topic, data):
             received.append(topic)
 
-        await bus.subscribe("agent.*", callback)
+        # Multi-level wildcard "agent.**" matches "agent.research.done" etc.
+        await bus.subscribe("agent.**", callback)
         await bus.publish("agent.research.done", {})
         await bus.publish("agent.analysis.done", {})
         await bus.publish("workflow.done", {})  # Should NOT match
@@ -298,26 +310,41 @@ class TestMemoryStore:
 
         assert retrieved.id == created.id
 
-    def test_get_workflow_history(self):
-        """Should return workflow history."""
+    def test_get_workflow_history_grows(self):
+        """Should return workflow history that grows with new entries."""
         from backend.engine.memory_store import MemoryStore
 
         store = MemoryStore()
-        store.create_workflow("Test 1")
-        store.create_workflow("Test 2")
+        before = len(store.get_workflows())
+        store.create_workflow("Unique Test A")
+        store.create_workflow("Unique Test B")
+        after = len(store.get_workflows())
 
-        history = store.get_workflows()
-        assert len(history) == 2
+        # Two new workflows should have been added
+        assert after - before == 2
+
+    def test_get_workflow_detail(self):
+        """Should return full workflow detail by ID."""
+        from backend.engine.memory_store import MemoryStore
+
+        store = MemoryStore()
+        created = store.create_workflow("Detail test")
+        detail = store.get_full_workflow(created.id)
+
+        assert detail is not None
+        assert detail["id"] == created.id
+        assert detail["user_input"] == "Detail test"
 
     def test_add_chat_message(self):
         """Should store chat messages."""
         from backend.engine.memory_store import MemoryStore
 
         store = MemoryStore()
-        store.add_chat_message("research", "user", "Hello")
-        store.add_chat_message("research", "assistant", "Hi there!")
+        # Use a unique role to avoid collision with prior test runs
+        store.add_chat_message("test_role_unique", "user", "Hello")
+        store.add_chat_message("test_role_unique", "assistant", "Hi there!")
 
-        history = store.get_chat_history("research")
+        history = store.get_chat_history("test_role_unique")
         assert len(history) == 2
         assert history[0]["role"] == "user"
 

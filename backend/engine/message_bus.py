@@ -103,15 +103,30 @@ class MessageBus:
             logger.error(f"Error delivering to subscriber for '{topic}': {e}")
 
     def _topic_matches(self, subscription: str, published: str) -> bool:
-        """Check if a subscription topic matches a published topic (with wildcard support)."""
+        """
+        Check if a subscription topic matches a published topic (with wildcard support).
+
+        Matching rules:
+        - Exact match: "agent.research.done" matches "agent.research.done"
+        - Single-level wildcard: "agent.*" matches "agent.research" (one segment only)
+        - Multi-level trailing wildcard: "agent.**" matches "agent.research.done.sub"
+        """
         if subscription == published:
             return True
-        if "*" not in subscription:
+        if "*" not in subscription and "**" not in subscription:
             return False
 
         sub_parts = subscription.split(".")
         pub_parts = published.split(".")
 
+        # Multi-level trailing wildcard: "prefix.**" matches "prefix.anything.here"
+        if sub_parts[-1] == "**":
+            prefix = sub_parts[:-1]
+            if len(pub_parts) < len(prefix):
+                return False
+            return all(s == p for s, p in zip(prefix, pub_parts))
+
+        # Single-level wildcard: each "*" matches exactly one segment
         if len(sub_parts) != len(pub_parts):
             return False
 

@@ -22,18 +22,18 @@ import time
 import uuid
 from typing import Any, Callable, Dict, List, Optional, Awaitable
 
-from .agents.base_agent import (
+from ..agents.base_agent import (
     AgentRole,
     AgentStatus,
     AgentTask,
     AgentResult,
     BaseAgent,
 )
-from .agents.research_agent import ResearchAgent
-from .agents.analysis_agent import AnalysisAgent
-from .agents.communication_agent import CommunicationAgent
-from .agents.code_agent import CodeAgent
-from .agents.quality_agent import QualityAgent
+from ..agents.research_agent import ResearchAgent
+from ..agents.analysis_agent import AnalysisAgent
+from ..agents.communication_agent import CommunicationAgent
+from ..agents.code_agent import CodeAgent
+from ..agents.quality_agent import QualityAgent
 from .message_bus import message_bus, MessageBus
 from .memory_store import memory_store, MemoryStore
 from .workflow_parser import workflow_parser, WorkflowParser
@@ -192,16 +192,16 @@ class Orchestrator:
                 if not self._running_workflows.get(workflow_id, False):
                     break  # Workflow was cancelled
 
-                result = await self._execute_task(
+                result_dict, agent_result = await self._execute_task(
                     task_def=task_def,
                     workflow_id=workflow_id,
-                    agent_outputs=agent_outputs,
+                    agent_results=agent_outputs,
                     plan=plan,
                 )
 
-                task_results.append(result)
-                agent_outputs[task_def["agent"]] = result
-                self._memory.add_agent_result(workflow_id, result)
+                task_results.append(result_dict)
+                agent_outputs[task_def["agent"]] = agent_result
+                self._memory.add_agent_result(workflow_id, result_dict)
 
             # Phase 3: Aggregate final output
             final_output = self._aggregate_outputs(task_results, plan)
@@ -253,14 +253,19 @@ class Orchestrator:
         self,
         task_def: Dict[str, Any],
         workflow_id: str,
-        agent_outputs: Dict[str, AgentResult],
+        agent_results: Dict[str, AgentResult],
         plan: Dict[str, Any],
-    ) -> Dict[str, Any]:
+    ) -> tuple:
         """
         Execute a single task from the plan.
 
         Includes dependency resolution (waits for dependent tasks),
         agent execution, and self-correction loop.
+
+        Returns:
+            Tuple of (result_dict, agent_result) where result_dict is the
+            serializable output and agent_result is the AgentResult object
+            used for dependency resolution by subsequent tasks.
         """
         agent_role = task_def["agent"]
         task_description = task_def["task"]
@@ -274,7 +279,7 @@ class Orchestrator:
         })
 
         # Resolve input data from dependencies
-        input_data = self._resolve_input_data(task_def, agent_outputs, plan)
+        input_data = self._resolve_input_data(task_def, agent_results, plan)
 
         # Create agent task
         agent_task = AgentTask(
@@ -286,11 +291,14 @@ class Orchestrator:
         # Get agent instance
         agent = self._agents.get(agent_role)
         if not agent:
-            return {
-                "agent": agent_role,
-                "status": "error",
-                "error": f"Unknown agent: {agent_role}",
-            }
+            err_result = AgentResult(
+                task_id=task_def["id"],
+                agent_role=agent_role,
+                status=AgentStatus.ERROR,
+                error=f"Unknown agent: {agent_role}",
+            )
+            err_dict = {"agent": agent_role, "status": "error", "error": f"Unknown agent: {agent_role}"}
+            return err_dict, err_result
 
         # Execute with self-correction loop (skip for quality agent to avoid recursion)
         result = await agent.execute(agent_task)
@@ -312,17 +320,19 @@ class Orchestrator:
             "message": f"Completed: {task_description[:80]}",
         })
 
-        return {
+        result_dict = {
             "task_id": task_def["id"],
             "agent": agent_role,
             "status": result.status.value,
             "output": result.output,
             "confidence": result.confidence,
             "execution_time": result.execution_time,
-            "corrections_made": result.corrections_made,
+            "corrections_made": getattr(result, "corrections_made", 0),
             "visualization_data": result.visualization_data,
             "error": result.error,
         }
+
+        return result_dict, result
 
     def _resolve_input_data(
         self,

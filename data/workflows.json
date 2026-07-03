@@ -1,0 +1,414 @@
+[
+  {
+    "id": "c2f04470-4ee2-4285-b941-6a08f0e982c3",
+    "user_input": "Test workflow",
+    "parsed_tasks": [],
+    "agent_results": [],
+    "quality_reports": [],
+    "final_output": {},
+    "status": "pending",
+    "total_execution_time": 0.0,
+    "created_at": 1783109731.5786395,
+    "updated_at": 1783109731.5786395,
+    "schedule_id": null
+  },
+  {
+    "id": "5b506d88-a421-4ae6-adce-81e8df92fd87",
+    "user_input": "Test",
+    "parsed_tasks": [],
+    "agent_results": [],
+    "quality_reports": [],
+    "final_output": {},
+    "status": "pending",
+    "total_execution_time": 0.0,
+    "created_at": 1783109731.5936213,
+    "updated_at": 1783109731.5936213,
+    "schedule_id": null
+  },
+  {
+    "id": "5519f2a6-2439-46af-b750-3ce4ebe78da5",
+    "user_input": "Test 1",
+    "parsed_tasks": [],
+    "agent_results": [],
+    "quality_reports": [],
+    "final_output": {},
+    "status": "pending",
+    "total_execution_time": 0.0,
+    "created_at": 1783109731.6066258,
+    "updated_at": 1783109731.6066258,
+    "schedule_id": null
+  },
+  {
+    "id": "831a65c1-223d-434a-a5fd-6840b6c4c309",
+    "user_input": "Test 2",
+    "parsed_tasks": [],
+    "agent_results": [],
+    "quality_reports": [],
+    "final_output": {},
+    "status": "pending",
+    "total_execution_time": 0.0,
+    "created_at": 1783109731.6086247,
+    "updated_at": 1783109731.6086247,
+    "schedule_id": null
+  },
+  {
+    "id": "d2327040-6ec6-4bda-b2d9-035d19b35ab9",
+    "user_input": "Test workflow",
+    "parsed_tasks": [],
+    "agent_results": [],
+    "quality_reports": [],
+    "final_output": {},
+    "status": "pending",
+    "total_execution_time": 0.0,
+    "created_at": 1783110423.2551687,
+    "updated_at": 1783110423.2551687,
+    "schedule_id": null
+  },
+  {
+    "id": "ab9aeaff-81f2-49bb-9f11-5bf5d3feef51",
+    "user_input": "Test",
+    "parsed_tasks": [],
+    "agent_results": [],
+    "quality_reports": [],
+    "final_output": {},
+    "status": "pending",
+    "total_execution_time": 0.0,
+    "created_at": 1783110423.284697,
+    "updated_at": 1783110423.284697,
+    "schedule_id": null
+  },
+  {
+    "id": "d3eba5b5-c2a1-46ce-b2b9-6892f5dbbad2",
+    "user_input": "Unique Test A",
+    "parsed_tasks": [],
+    "agent_results": [],
+    "quality_reports": [],
+    "final_output": {},
+    "status": "pending",
+    "total_execution_time": 0.0,
+    "created_at": 1783110423.31288,
+    "updated_at": 1783110423.31288,
+    "schedule_id": null
+  },
+  {
+    "id": "8eb7cdf7-174b-4a13-aa01-19f0bd6391c7",
+    "user_input": "Unique Test B",
+    "parsed_tasks": [],
+    "agent_results": [],
+    "quality_reports": [],
+    "final_output": {},
+    "status": "pending",
+    "total_execution_time": 0.0,
+    "created_at": 1783110423.3200908,
+    "updated_at": 1783110423.3200908,
+    "schedule_id": null
+  },
+  {
+    "id": "14e3c0f2-ebc3-47cb-92a1-5b1d6c4c09f1",
+    "user_input": "Detail test",
+    "parsed_tasks": [],
+    "agent_results": [],
+    "quality_reports": [],
+    "final_output": {},
+    "status": "pending",
+    "total_execution_time": 0.0,
+    "created_at": 1783110423.3563492,
+    "updated_at": 1783110423.3563492,
+    "schedule_id": null
+  },
+  {
+    "id": "1237498f-e63a-4a71-af98-c0362b05ca2b",
+    "user_input": "research competitors and analyze pricing",
+    "parsed_tasks": [
+      {
+        "id": 1,
+        "agent": "research",
+        "task": "research competitors",
+        "input_data": {},
+        "depends_on": [],
+        "parallel_group": 1
+      },
+      {
+        "id": 2,
+        "agent": "analysis",
+        "task": "analyze pricing",
+        "input_data": {},
+        "depends_on": [
+          1
+        ],
+        "parallel_group": 2
+      },
+      {
+        "id": 3,
+        "agent": "quality",
+        "task": "Validate and review all outputs for quality, accuracy, and completeness",
+        "input_data": {},
+        "depends_on": [
+          1,
+          2
+        ],
+        "parallel_group": 3
+      }
+    ],
+    "agent_results": [
+      {
+        "task_id": 1,
+        "agent": "research",
+        "status": "done",
+        "output": {
+          "summary": "[Research Agent] Mock response for demo mode. Configure GEMINI_API_KEY in .env for real AI responses. Received prompt about: RESEARCH QUERY:\nresearch competitors\n\nWORKFLOW CONTEXT:\nWorkflow: research competitors and analyze p...",
+          "findings": [
+            {
+              "topic": "General",
+              "data": "[Research Agent] Mock response for demo mode. Configure GEMINI_API_KEY in .env for real AI responses. Received prompt about: RESEARCH QUERY:\nresearch competitors\n\nWORKFLOW CONTEXT:\nWorkflow: research competitors and analyze p...",
+              "source": "AI Analysis",
+              "confidence": 0.7
+            }
+          ],
+          "data_points": [],
+          "gaps": [],
+          "sources_used": [
+            "AI Analysis"
+          ],
+          "overall_confidence": 0.7,
+          "raw_response": "[Research Agent] Mock response for demo mode. Configure GEMINI_API_KEY in .env for real AI responses. Received prompt about: RESEARCH QUERY:\nresearch competitors\n\nWORKFLOW CONTEXT:\nWorkflow: research competitors and analyze p..."
+        },
+        "confidence": 0.7,
+        "execution_time": 0.5,
+        "corrections_made": 0,
+        "visualization_data": null,
+        "error": null
+      }
+    ],
+    "quality_reports": [
+      {
+        "agent": "research",
+        "attempt": 1,
+        "passed": true,
+        "score": 0.7
+      }
+    ],
+    "final_output": {},
+    "status": "failed",
+    "total_execution_time": 1.03,
+    "created_at": 1783110830.3124228,
+    "updated_at": 1783110831.340301,
+    "schedule_id": null
+  },
+  {
+    "id": "52b7710d-37f1-4c30-a105-d624444628ee",
+    "user_input": "research competitors and analyze pricing",
+    "parsed_tasks": [
+      {
+        "id": 1,
+        "agent": "research",
+        "task": "research competitors",
+        "input_data": {},
+        "depends_on": [],
+        "parallel_group": 1
+      },
+      {
+        "id": 2,
+        "agent": "analysis",
+        "task": "analyze pricing",
+        "input_data": {},
+        "depends_on": [
+          1
+        ],
+        "parallel_group": 2
+      },
+      {
+        "id": 3,
+        "agent": "quality",
+        "task": "Validate and review all outputs for quality, accuracy, and completeness",
+        "input_data": {},
+        "depends_on": [
+          1,
+          2
+        ],
+        "parallel_group": 3
+      }
+    ],
+    "agent_results": [
+      {
+        "task_id": 1,
+        "agent": "research",
+        "status": "done",
+        "output": {
+          "summary": "[Research Agent] Mock response for demo mode. Configure GEMINI_API_KEY in .env for real AI responses. Received prompt about: RESEARCH QUERY:\nresearch competitors\n\nWORKFLOW CONTEXT:\nWorkflow: research competitors and analyze p...",
+          "findings": [
+            {
+              "topic": "General",
+              "data": "[Research Agent] Mock response for demo mode. Configure GEMINI_API_KEY in .env for real AI responses. Received prompt about: RESEARCH QUERY:\nresearch competitors\n\nWORKFLOW CONTEXT:\nWorkflow: research competitors and analyze p...",
+              "source": "AI Analysis",
+              "confidence": 0.7
+            }
+          ],
+          "data_points": [],
+          "gaps": [],
+          "sources_used": [
+            "AI Analysis"
+          ],
+          "overall_confidence": 0.7,
+          "raw_response": "[Research Agent] Mock response for demo mode. Configure GEMINI_API_KEY in .env for real AI responses. Received prompt about: RESEARCH QUERY:\nresearch competitors\n\nWORKFLOW CONTEXT:\nWorkflow: research competitors and analyze p..."
+        },
+        "confidence": 0.7,
+        "execution_time": 0.52,
+        "corrections_made": 0,
+        "visualization_data": null,
+        "error": null
+      },
+      {
+        "task_id": 2,
+        "agent": "analysis",
+        "status": "done",
+        "output": {
+          "executive_summary": "[Analysis Agent] Mock response for demo mode. Configure GEMINI_API_KEY in .env for real AI responses. Received prompt about: ANALYSIS TASK:\nanalyze pricing\n\nWORKFLOW CONTEXT:\nWorkflow: research competitors and analyze pricing...",
+          "key_insights": [
+            {
+              "insight": "[Analysis Agent] Mock response for demo mode. Configure GEMINI_API_KEY in .env for real AI responses. Received prompt about: ANALYSIS TASK:\nanalyze pricing\n\nWORKFLOW CONTEXT:\nWorkflow: research compet",
+              "impact": "medium",
+              "evidence": "AI analysis"
+            }
+          ],
+          "comparisons": [],
+          "recommendations": [],
+          "chart_data": null,
+          "raw_report": "[Analysis Agent] Mock response for demo mode. Configure GEMINI_API_KEY in .env for real AI responses. Received prompt about: ANALYSIS TASK:\nanalyze pricing\n\nWORKFLOW CONTEXT:\nWorkflow: research competitors and analyze pricing...",
+          "confidence": 0.7
+        },
+        "confidence": 0.7,
+        "execution_time": 0.51,
+        "corrections_made": 0,
+        "visualization_data": null,
+        "error": null
+      },
+      {
+        "task_id": 3,
+        "agent": "quality",
+        "status": "done",
+        "output": {
+          "passed": false,
+          "assessment": {
+            "passed": false,
+            "overall_score": 0.7,
+            "criteria_scores": {
+              "accuracy": 0.7,
+              "completeness": 0.7,
+              "clarity": 0.7,
+              "actionability": 0.7,
+              "consistency": 0.7
+            },
+            "strengths": [
+              "Output received"
+            ],
+            "issues": [
+              "Failed: has_content",
+              "Failed: content_length_ok"
+            ],
+            "corrections_needed": []
+          },
+          "agent_role": "unknown",
+          "corrections": []
+        },
+        "confidence": 0.7,
+        "execution_time": 0.5,
+        "corrections_made": 0,
+        "visualization_data": null,
+        "error": null
+      }
+    ],
+    "quality_reports": [
+      {
+        "agent": "research",
+        "attempt": 1,
+        "passed": true,
+        "score": 0.7
+      },
+      {
+        "agent": "analysis",
+        "attempt": 1,
+        "passed": true,
+        "score": 0.7
+      }
+    ],
+    "final_output": {
+      "summary": "Workflow 'research competitors and analyze pricing' completed successfully.",
+      "title": "research competitors and analyze pricing",
+      "agents_used": [
+        "research",
+        "analysis",
+        "quality"
+      ],
+      "total_tasks": 3,
+      "total_corrections": 0,
+      "total_time": 1.53,
+      "outputs": {
+        "research": {
+          "summary": "[Research Agent] Mock response for demo mode. Configure GEMINI_API_KEY in .env for real AI responses. Received prompt about: RESEARCH QUERY:\nresearch competitors\n\nWORKFLOW CONTEXT:\nWorkflow: research competitors and analyze p...",
+          "findings": [
+            {
+              "topic": "General",
+              "data": "[Research Agent] Mock response for demo mode. Configure GEMINI_API_KEY in .env for real AI responses. Received prompt about: RESEARCH QUERY:\nresearch competitors\n\nWORKFLOW CONTEXT:\nWorkflow: research competitors and analyze p...",
+              "source": "AI Analysis",
+              "confidence": 0.7
+            }
+          ],
+          "data_points": [],
+          "gaps": [],
+          "sources_used": [
+            "AI Analysis"
+          ],
+          "overall_confidence": 0.7,
+          "raw_response": "[Research Agent] Mock response for demo mode. Configure GEMINI_API_KEY in .env for real AI responses. Received prompt about: RESEARCH QUERY:\nresearch competitors\n\nWORKFLOW CONTEXT:\nWorkflow: research competitors and analyze p..."
+        },
+        "analysis": {
+          "executive_summary": "[Analysis Agent] Mock response for demo mode. Configure GEMINI_API_KEY in .env for real AI responses. Received prompt about: ANALYSIS TASK:\nanalyze pricing\n\nWORKFLOW CONTEXT:\nWorkflow: research competitors and analyze pricing...",
+          "key_insights": [
+            {
+              "insight": "[Analysis Agent] Mock response for demo mode. Configure GEMINI_API_KEY in .env for real AI responses. Received prompt about: ANALYSIS TASK:\nanalyze pricing\n\nWORKFLOW CONTEXT:\nWorkflow: research compet",
+              "impact": "medium",
+              "evidence": "AI analysis"
+            }
+          ],
+          "comparisons": [],
+          "recommendations": [],
+          "chart_data": null,
+          "raw_report": "[Analysis Agent] Mock response for demo mode. Configure GEMINI_API_KEY in .env for real AI responses. Received prompt about: ANALYSIS TASK:\nanalyze pricing\n\nWORKFLOW CONTEXT:\nWorkflow: research competitors and analyze pricing...",
+          "confidence": 0.7
+        },
+        "quality": {
+          "passed": false,
+          "assessment": {
+            "passed": false,
+            "overall_score": 0.7,
+            "criteria_scores": {
+              "accuracy": 0.7,
+              "completeness": 0.7,
+              "clarity": 0.7,
+              "actionability": 0.7,
+              "consistency": 0.7
+            },
+            "strengths": [
+              "Output received"
+            ],
+            "issues": [
+              "Failed: has_content",
+              "Failed: content_length_ok"
+            ],
+            "corrections_needed": []
+          },
+          "agent_role": "unknown",
+          "corrections": []
+        }
+      },
+      "chart_data": null,
+      "confidence": 0.6999999999999998
+    },
+    "status": "completed",
+    "total_execution_time": 2.57,
+    "created_at": 1783111369.1418626,
+    "updated_at": 1783111371.715377,
+    "schedule_id": null
+  }
+]
