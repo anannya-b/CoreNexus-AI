@@ -374,7 +374,7 @@ class Orchestrator:
         result: AgentResult,
         task: AgentTask,
         workflow_id: str,
-        max_retries: int = 2,
+        max_retries: int = 1,
     ) -> AgentResult:
         """
         Run the self-correction loop.

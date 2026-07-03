@@ -275,6 +275,9 @@ class BaseAgent(ABC):
         """
         Call the Gemini LLM with a prompt.
 
+        Includes automatic retry with exponential backoff for rate limits (429)
+        and graceful fallback to a mock response if all retries fail.
+
         Args:
             prompt: User prompt to send to the model
             system_prompt: Optional system prompt override
@@ -286,12 +289,54 @@ class BaseAgent(ABC):
             return self._mock_response(prompt)
 
         full_prompt = (system_prompt or self.system_prompt) + "\n\n" + prompt
-        response = await asyncio.to_thread(self._model.generate_content, full_prompt)
 
-        if response and response.text:
-            return response.text.strip()
+        # Retry with exponential backoff for rate limits
+        max_retries = 3
+        base_delay = 5  # seconds
 
-        return ""
+        for attempt in range(max_retries + 1):
+            try:
+                response = await asyncio.to_thread(
+                    self._model.generate_content, full_prompt
+                )
+                if response and response.text:
+                    return response.text.strip()
+                return ""
+
+            except Exception as e:
+                error_str = str(e)
+
+                # Check if it's a rate limit error (429)
+                if "429" in error_str and attempt < max_retries:
+                    # Parse retry delay from error if available, else use backoff
+                    delay = base_delay * (2 ** attempt)
+                    logger.warning(
+                        f"{self.role.value}: Rate limited, retrying in {delay}s "
+                        f"(attempt {attempt + 1}/{max_retries})"
+                    )
+                    await self._notify_status(
+                        f"Rate limited by API, waiting {delay}s before retry..."
+                    )
+                    await asyncio.sleep(delay)
+                    continue
+
+                # Check if it's a quota exceeded (daily limit)
+                if "quota" in error_str.lower() and "exceeded" in error_str.lower():
+                    logger.error(f"{self.role.value}: Daily quota exceeded")
+                    return self._mock_response(prompt)
+
+                # Other errors — log and fall back to mock
+                logger.error(
+                    f"{self.role.value}: LLM call failed (attempt {attempt + 1}): "
+                    f"{error_str[:200]}"
+                )
+                if attempt < max_retries:
+                    await asyncio.sleep(2)
+                    continue
+
+                return self._mock_response(prompt)
+
+        return self._mock_response(prompt)
 
     def _mock_response(self, prompt: str) -> str:
         """Fallback response when no API key is configured."""

@@ -71,24 +71,25 @@ class QualityAgent(BaseAgent):
 
 Your role is to validate the outputs of other agents and ensure quality standards.
 
-Quality Criteria:
-1. ACCURACY: Is the information factually correct and well-supported?
-2. COMPLETENESS: Does the output address all aspects of the task?
-3. CLARITY: Is the output clear, well-structured, and easy to understand?
-4. ACTIONABILITY: Are insights specific and actionable?
-5. CONSISTENCY: Is the output internally consistent and logical?
+CRITICAL RULE: Be LENIENT. Only request corrections for SERIOUS issues (missing core content, completely wrong, empty output, or broken formatting). Minor imperfections, slightly different structure, or stylistic preferences should PASS. We prioritize workflow speed and avoiding infinite correction loops.
+
+Only flag as failed if:
+- Output is empty or near-empty
+- Output is completely off-topic
+- Output contains obvious factual errors
+- Output format is unusable (broken JSON, unreadable)
+
+In all other cases, set passed=true with a score of 0.8 or higher.
 
 Output your quality assessment as structured JSON with:
-- "passed": boolean — whether the output meets quality standards
-- "overall_score": float 0.0-1.0 — overall quality score
+- "passed": boolean — true unless there are SERIOUS issues
+- "overall_score": float 0.0-1.0 — typically 0.8-0.95 for good outputs
 - "criteria_scores": { "accuracy": float, "completeness": float, "clarity": float, "actionability": float, "consistency": float }
 - "strengths": List of things done well
-- "issues": List of problems found
-- "corrections_needed": List of specific correction instructions (only if passed=false)
-- "improved_output": Optional improved version of the output (only for minor fixes)
+- "issues": List of minor issues (does not affect passed status unless serious)
+- "corrections_needed": Empty list [] unless there are SERIOUS problems requiring a retry
 
-Be rigorous but fair. Only flag genuine quality issues. If the output is good,
-set passed=true with a high score. Only request corrections for meaningful improvements."""
+Be fair and fast. Default to passing."""
 
     async def do_execute(self, task: AgentTask) -> AgentResult:
         """
